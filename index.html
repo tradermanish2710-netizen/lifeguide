@@ -1,0 +1,454 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b17">
+<title>Shadow Awakening RPG</title>
+<style>
+:root{
+ --bg:#080b17;--panel:#111a2e;--panel2:#182641;
+ --line:#2a4162;--blue:#56c9ff;--gold:#f4c76e;
+ --green:#59e0a0;--muted:#91a5c1;--red:#ff697c;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:radial-gradient(ellipse at top,#172b4c,#080b17 65%);
+ color:#eef5ff;font-family:system-ui,sans-serif;padding-bottom:50px
+}
+header{
+ padding:17px;border-bottom:1px solid var(--line);
+ position:sticky;top:0;background:#090e1ced;z-index:10
+}
+.logo{font-weight:900;letter-spacing:3px;color:var(--blue)}
+.wrap{max-width:760px;margin:auto;padding:12px}
+.hero{padding:15px 4px}
+.kicker{font-size:10px;letter-spacing:2px;color:var(--blue);font-weight:800}
+h1{font-size:27px;margin:6px 0}
+h2{font-size:18px;margin:20px 0 10px}
+h3{font-size:14px;margin:0}
+p{color:var(--muted);font-size:12px;line-height:1.5}
+.card{
+ background:linear-gradient(145deg,#172743,#10182a);
+ border:1px solid var(--line);border-radius:15px;
+ padding:14px;margin-bottom:11px
+}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{background:#15243b;border:1px solid var(--line);
+ border-radius:13px;padding:12px}
+.stat small{color:var(--muted)}
+.stat b{display:block;font-size:24px;margin-top:3px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.muted{color:var(--muted)}
+.blue{color:var(--blue)}
+.gold{color:var(--gold)}
+.green{color:var(--green)}
+.progress{height:8px;background:#283b57;border-radius:20px;overflow:hidden;margin:9px 0}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#258bd0,#70e2ff)}
+nav{display:flex;gap:6px;overflow:auto;position:sticky;top:54px;
+ background:#090e1f;padding:9px 0;z-index:8}
+button{
+ background:#182d49;border:1px solid #355477;color:#eaf6ff;
+ border-radius:10px;padding:10px 12px;font-weight:700;
+ font-size:12px;cursor:pointer
+}
+button:active{transform:scale(.97)}
+nav button{white-space:nowrap;flex:1}
+.active{background:#20547b;border-color:var(--blue)}
+.section{display:none}
+.section.show{display:block}
+.avatar{
+ height:150px;display:flex;align-items:center;justify-content:center;
+ font-size:90px;background:radial-gradient(circle,#294a77,#10182c 70%);
+ border-radius:13px;border:1px solid #42628b;margin-bottom:10px;
+ position:relative;overflow:hidden
+}
+.avatar:after{
+ content:"";position:absolute;width:140px;height:140px;
+ border:1px solid #72cfff55;border-radius:50%;
+ box-shadow:0 0 30px #48bfff55
+}
+.avatar small{position:absolute;bottom:7px;font-size:10px;
+ letter-spacing:2px;color:#b5dfff}
+.choice{display:flex;align-items:center;gap:10px;text-align:left;width:100%;margin:5px 0}
+.face{font-size:30px}
+.mission{padding:12px;margin:8px 0;background:#101c30;
+ border:1px solid var(--line);border-radius:12px}
+.mission-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tag{font-size:10px;color:var(--blue);border:1px solid #345878;
+ border-radius:20px;padding:4px 8px}
+.subtasks{display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.subtasks.open{display:block}
+.task{display:flex;align-items:flex-start;gap:9px;padding:8px 0;
+ font-size:12px;border-bottom:1px solid #263650}
+.task input{width:18px;height:18px;accent-color:#4fcaff;flex-shrink:0}
+.task.done span{text-decoration:line-through;color:#718ba6}
+textarea,input[type=text]{
+ width:100%;background:#0b1424;color:white;border:1px solid var(--line);
+ border-radius:10px;padding:11px;font:inherit
+}
+textarea{min-height:90px}
+.badge{display:inline-block;padding:5px 8px;border:1px solid #4b6c91;
+ border-radius:8px;font-size:10px;color:var(--gold);margin:3px}
+.lock{opacity:.55}
+.smallbtn{padding:7px 9px}
+footer{text-align:center;color:#7185a1;font-size:10px;padding:25px}
+</style>
+</head>
+<body>
+<header>
+ <div class="row">
+  <div class="logo">◈ SHADOW SYSTEM</div>
+  <div class="green" style="font-size:11px">● ONLINE</div>
+ </div>
+</header>
+
+<div class="wrap">
+<div class="hero">
+ <div class="kicker">SYSTEM ACTIVATED · 90 DAY CHALLENGE</div>
+ <h1>SHADOW AWAKENING</h1>
+ <p>Every mission completed makes your character stronger. Your real-world actions determine your progress.</p>
+</div>
+
+<div class="grid">
+ <div class="stat"><small>HUNTER RANK</small><b class="blue" id="rank">E</b><small id="rankName">Awakening</small></div>
+ <div class="stat"><small>PLAYER LEVEL</small><b id="level">01</b><small id="xp">0 XP</small></div>
+ <div class="stat"><small>MISSIONS DONE</small><b id="done">0</b><small>Completed tasks</small></div>
+ <div class="stat"><small>DAY STREAK</small><b id="streak">0</b><small>Full daily clears</small></div>
+</div>
+
+<div class="card" style="margin-top:12px">
+ <div class="row"><b>PLAYER EXPERIENCE</b><span class="tag" id="xpNext">0 / 500 XP</span></div>
+ <div class="progress"><i id="xpBar"></i></div>
+ <div class="row muted" style="font-size:10px"><span>LEVEL EVOLUTION</span><span id="percent">0%</span></div>
+</div>
+
+<nav>
+ <button class="active" data-tab="character">Character</button>
+ <button data-tab="missions">Missions</button>
+ <button data-tab="skills">Skills</button>
+ <button data-tab="boss">Bosses</button>
+ <button data-tab="journal">Journal</button>
+</nav>
+
+<section class="section show" id="character">
+ <h2>⚔ Your Hunter</h2>
+ <div class="card">
+  <div class="avatar" id="avatar">🥷<small>SHADOW HUNTER</small></div>
+  <h2 id="playerName">Shadow Player</h2>
+  <p id="characterTitle">Newly awakened hunter</p>
+  <div class="row"><span class="tag" id="charRank">E RANK</span><span class="tag" id="charLevel">LEVEL 1</span></div>
+ </div>
+ <h2>Choose Your Character</h2>
+ <p>These are in-game avatars. Your choice does not change your real identity.</p>
+ <button class="choice" data-avatar="🥷" data-title="Shadow Assassin"><span class="face">🥷</span><span><b>Shadow Assassin</b><br><small>Discipline and stealth</small></span></button>
+ <button class="choice" data-avatar="🧙" data-title="Arcane Scholar"><span class="face">🧙</span><span><b>Arcane Scholar</b><br><small>Knowledge and wisdom</small></span></button>
+ <button class="choice" data-avatar="🛡️" data-title="Iron Guardian"><span class="face">🛡️</span><span><b>Iron Guardian</b><br><small>Strength and resilience</small></span></button>
+ <button class="choice" data-avatar="🏹" data-title="Silent Ranger"><span class="face">🏹</span><span><b>Silent Ranger</b><br><small>Focus and precision</small></span></button>
+ <h2>Player Identity</h2>
+ <input type="text" id="nameInput" maxlength="24" placeholder="Enter your player name">
+ <button id="saveName" style="margin-top:8px">Save player name</button>
+ <h2>Achievements</h2>
+ <div id="achievements"></div>
+</section>
+
+<section class="section" id="missions">
+ <h2>📜 Daily Mission Board</h2>
+ <div class="card">
+  <div class="row"><b id="dayLabel">DAY 1</b><span class="tag" id="dailyCount">0 / 24</span></div>
+  <p>Select a day in your 90-day campaign. Missions are saved separately for each day.</p>
+  <select id="daySelect" style="width:100%;background:#0b1424;color:white;padding:10px;border:1px solid var(--line);border-radius:8px"></select>
+  <div class="progress"><i id="dailyBar"></i></div>
+ </div>
+ <div class="row"><h2>Mission Categories</h2><span class="tag">REAL ACTIONS = XP</span></div>
+ <div id="missionList"></div>
+ <div class="card">
+  <b>Daily completion reward</b>
+  <p>Complete all daily sub-tasks to unlock a +100 XP bonus for that day.</p>
+  <div id="dailyReward" class="gold">Not yet unlocked</div>
+ </div>
+</section>
+
+<section class="section" id="skills">
+ <h2>🌟 Hunter Skill Tree</h2>
+ <p>Build your abilities by completing missions. Each skill gains XP from its related activities.</p>
+ <div id="skillList"></div>
+ <h2>Rank Evolution</h2>
+ <div id="rankList"></div>
+</section>
+
+<section class="section" id="boss">
+ <h2>☠ Weekly Dungeon</h2>
+ <div class="card">
+  <label class="muted">Choose campaign week</label>
+  <select id="weekSelect" style="width:100%;background:#0b1424;color:white;padding:10px;border:1px solid var(--line);border-radius:8px"></select>
+ </div>
+ <div class="card" style="border-color:#876a3d">
+  <div class="kicker gold">WEEKLY BOSS</div>
+  <h2 id="bossName">The Comfort Beast</h2>
+  <p id="bossDescription">Defeat procrastination through consistent action.</p>
+  <div class="row"><span class="tag" id="bossState">LOCKED</span><b class="gold">+100 XP</b></div>
+ </div>
+ <h2>Dungeon Objectives</h2>
+ <div id="bossTasks"></div>
+ <div class="card">
+  <label class="task"><input type="checkbox" id="bossClear"><span>I have honestly completed this boss challenge.</span></label>
+  <p id="bossHint">Complete all weekly objectives to unlock the boss.</p>
+ </div>
+</section>
+
+<section class="section" id="journal">
+ <h2>📖 Hunter Journal</h2>
+ <div class="card">
+  <label class="muted">Select day</label>
+  <select id="journalDay" style="width:100%;background:#0b1424;color:white;padding:10px;border:1px solid var(--line);border-radius:8px"></select>
+  <h3 style="margin-top:14px">What did I accomplish?</h3>
+  <textarea id="journalText" placeholder="Write your progress..."></textarea>
+  <h3 style="margin-top:12px">What can I improve?</h3>
+  <textarea id="journalImprove" placeholder="Write one honest improvement..."></textarea>
+  <button id="saveJournal" style="margin-top:10px">Save journal</button>
+  <p id="journalStatus"></p>
+ </div>
+ <h2>90-Day Milestones</h2>
+ <div id="milestones"></div>
+</section>
+
+</div>
+<footer>SHADOW AWAKENING · BUILD YOURSELF, ONE MISSION AT A TIME</footer>
+
+<script>
+const categories=[
+ {id:'body',icon:'💪',name:'Physical Development',skill:'STR',tasks:[
+  ['workout','Complete planned workout',20],
+  ['mobility','Mobility or stretching session',10],
+  ['walk','Complete a walk or active movement',10],
+  ['recovery','Complete planned rest/recovery',10]
+ ]},
+ {id:'mind',icon:'🧠',name:'Intelligence & Learning',skill:'INT',tasks:[
+  ['study','Complete focused study session 1',20],
+  ['study2','Complete focused study session 2',20],
+  ['reading','Read or learn something useful',10],
+  ['problem','Solve a problem or practise a skill',10]
+ ]},
+ {id:'discipline',icon:'⚔️',name:'Discipline & Routine',skill:'DIS',tasks:[
+  ['morning','Complete morning routine',10],
+  ['planning','Plan the day and priorities',10],
+  ['priority','Finish the most important task',20],
+  ['avoid','Avoid unnecessary distractions',10]
+ ]},
+ {id:'character',icon:'🛡️',name:'Character & Emotional Control',skill:'WIS',tasks:[
+  ['honesty','Practise honesty and accountability',15],
+  ['calm','Respond calmly to a difficult moment',15],
+  ['respect','Show respect and listen carefully',15],
+  ['promise','Keep a realistic promise',15]
+ ]},
+ {id:'finance',icon:'💰',name:'Career & Financial Growth',skill:'FIN',tasks:[
+  ['career','Complete career or job preparation',20],
+  ['budget','Review spending and budget',10],
+  ['future','Take one action towards a future goal',15],
+  ['skill','Practise an income-related skill',15]
+ ]},
+ {id:'recovery',icon:'🌙',name:'Health & Recovery',skill:'VIT',tasks:[
+  ['nutrition','Eat adequate balanced meals',10],
+  ['water','Stay hydrated throughout the day',10],
+  ['sleep','Aim for 7–9 hours of sleep',10],
+  ['restmind','Take a healthy mental break',10]
+ ]}
+];
+
+const bosses=[
+ 'The Comfort Beast','The Procrastination King','The Anger Demon',
+ 'The Distraction Phantom','The Insecurity Dragon','The Broken Promise',
+ 'The Overthinking Labyrinth','The Discipline Breaker',
+ 'The Patience Guardian','The Responsibility Titan',
+ 'The Fear of Failure','The Final Examination','The Shadow Monarch'
+];
+const descriptions=[
+ 'Defeat procrastination through consistent action.',
+ 'Finish your priority tasks before unnecessary distractions.',
+ 'Practise calm communication during a difficult moment.',
+ 'Protect your focus during study and work.',
+ 'Build confidence through small, measurable actions.',
+ 'Keep realistic promises you make to yourself.',
+ 'Separate facts from assumptions and overthinking.',
+ 'Maintain your routines even when motivation is low.',
+ 'Practise patience in a stressful situation.',
+ 'Take responsibility for an important life task.',
+ 'Attempt a meaningful challenge despite uncertainty.',
+ 'Review your progress across all skill categories.',
+ 'Demonstrate sustainable discipline and balanced growth.'
+];
+const rankData=[
+ ['E',1,'Awakened'],['D',5,'Apprentice'],['C',10,'Disciplined'],
+ ['B',16,'Elite'],['A',22,'Master'],['S',28,'Shadow Hunter'],
+ ['SS',34,'Shadow Monarch']
+];
+const milestones=[
+ ['Day 30','Foundation',['Complete 22 daily mission days','Build a repeatable study or work routine','Review your fitness and recovery','Identify three emotional triggers','Review your finances']],
+ ['Day 60','Evolution',['Complete 45 daily mission days','Record measurable career progress','Maintain a sustainable exercise routine','Improve communication habits','Create a realistic financial plan']],
+ ['Day 90','Awakening',['Complete 70 daily mission days','Reach a meaningful career milestone','Maintain consistent health routines','Demonstrate reliability through actions','Create a six-month growth plan']]
+];
+const fresh=()=>({player:{name:'Shadow Player',avatar:'🥷',title:'Shadow Assassin'},days:{},journals:{},bosses:{},milestones:{}});
+let data;
+try{data=JSON.parse(localStorage.getItem('shadowRPGSave'))||fresh()}catch(e){data=fresh()}
+if(!data.player)data.player=fresh().player;
+if(!data.days)data.days={};
+if(!data.journals)data.journals={};
+if(!data.bosses)data.bosses={};
+if(!data.milestones)data.milestones={};
+let day=1,week=1;
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem('shadowRPGSave',JSON.stringify(data));renderAll()}
+function dayTasks(d){return data.days[d]||[]}
+function isFull(d){return dayTasks(d).length===24}
+function allTasks(){return Object.values(data.days).reduce((n,a)=>n+a.length,0)}
+function xp(){
+ let base=allTasks()*10;
+ let dailyBonus=Array.from({length:90},(_,i)=>i+1).filter(isFull).length*100;
+ let bossBonus=Object.values(data.bosses).filter(Boolean).length*100;
+ return base+dailyBonus+bossBonus;
+}
+function level(){return Math.min(36,Math.floor(xp()/500)+1)}
+function rank(){return [...rankData].reverse().find(x=>level()>=x[1])}
+function streak(){let n=0;for(let i=90;i>=1;i--){if(isFull(i))n++;else if(n)break}return n}
+function fillSelect(){
+ $('daySelect').innerHTML=Array.from({length:90},(_,i)=>`<option value="${i+1}">Day ${i+1}${isFull(i+1)?' ✓':''}</option>`).join('');
+ $('journalDay').innerHTML=$('daySelect').innerHTML;
+ $('weekSelect').innerHTML=Array.from({length:13},(_,i)=>`<option value="${i+1}">Week ${i+1}</option>`).join('');
+}
+function renderHeader(){
+ const r=rank(),l=level(),v=xp();
+ $('rank').textContent=r[0];$('rankName').textContent=r[2];
+ $('level').textContent=String(l).padStart(2,'0');$('xp').textContent=v+' XP';
+ $('done').textContent=allTasks();$('streak').textContent=streak();
+ $('xpNext').textContent=l>=36?'MAX LEVEL':v%500+' / 500 XP';
+ $('xpBar').style.width=l>=36?'100%':(v%500)/5+'%';
+ $('percent').textContent=(l>=36?100:Math.floor((v%500)/5))+'%';
+}
+function renderCharacter(){
+ $('avatar').innerHTML=data.player.avatar+'<small>'+data.player.title.toUpperCase()+'</small>';
+ $('playerName').textContent=data.player.name;
+ $('characterTitle').textContent=data.player.title;
+ $('charRank').textContent=rank()[0]+' RANK';
+ $('charLevel').textContent='LEVEL '+level();
+ $('nameInput').value=data.player.name;
+ $('achievements').innerHTML=[
+  ['First Mission',allTasks()>=1],
+  ['Ten Missions',allTasks()>=10],
+  ['One Hundred Missions',allTasks()>=100],
+  ['First Full Day',Array.from({length:90},(_,i)=>i+1).some(isFull)],
+  ['First Boss',Object.values(data.bosses).some(Boolean)],
+  ['Level 10',level()>=10]
+ ].map(a=>`<span class="badge">${a[1]?'🏆':'🔒'} ${a[0]}</span>`).join('');
+}
+function renderMissions(){
+ fillSelect();$('daySelect').value=day;
+ const completed=dayTasks(day).length;
+ $('dayLabel').textContent='DAY '+day;
+ $('dailyCount').textContent=completed+' / 24';
+ $('dailyBar').style.width=completed/24*100+'%';
+ $('missionList').innerHTML=categories.map(c=>{
+  let done=c.tasks.filter(t=>dayTasks(day).includes(c.id+':'+t[0])).length;
+  return `<div class="mission">
+   <div class="mission-head">
+    <div><span>${c.icon}</span> <b>${c.name}</b><p>${done}/${c.tasks.length} subtasks · ${c.skill}</p></div>
+    <button class="smallbtn" data-expand="${c.id}">Open ▾</button>
+   </div>
+   <div class="progress"><i style="width:${done/c.tasks.length*100}%"></i></div>
+   <div class="subtasks" id="sub-${c.id}">
+    ${c.tasks.map(t=>{
+     let key=c.id+':'+t[0],checked=dayTasks(day).includes(key);
+     return `<label class="task ${checked?'done':''}">
+      <input type="checkbox" data-task="${key}" ${checked?'checked':''}>
+      <span>${t[1]} <span class="green">+${t[2]} XP</span></span>
+     </label>`;
+    }).join('')}
+   </div>
+  </div>`;
+ }).join('');
+ $('missionList').querySelectorAll('[data-expand]').forEach(b=>b.onclick=()=>{
+  $('sub-'+b.dataset.expand).classList.toggle('open');
+ });
+ $('missionList').querySelectorAll('[data-task]').forEach(box=>box.onchange=()=>{
+  let arr=dayTasks(day),key=box.dataset.task;
+  data.days[day]=box.checked?[...arr,key]:arr.filter(x=>x!==key);
+  persist();
+ });
+ $('dailyReward').textContent=isFull(day)?'🏆 +100 XP BONUS UNLOCKED':'Complete all 24 sub-tasks to unlock your bonus.';
+}
+function skillXP(skill){
+ let ids=categories.filter(c=>c.skill===skill).map(c=>c.id);
+ return Object.entries(data.days).reduce((sum,[d,arr])=>
+  sum+arr.filter(key=>ids.some(id=>key.startsWith(id+':'))).length*10,0);
+}
+function renderSkills(){
+ $('skillList').innerHTML=[
+  ['STR','Strength','body'],['INT','Intelligence','mind'],
+  ['DIS','Discipline','discipline'],['WIS','Wisdom','character'],
+  ['FIN','Financial Power','finance'],['VIT','Vitality','recovery']
+ ].map(s=>{
+  let n=skillXP(s[0]);
+  return `<div class="card"><div class="row"><b>${s[0]} · ${s[1]}</b><b class="blue">${n} XP</b></div><div class="progress"><i style="width:${Math.min(100,n/500*100)}%"></i></div><p>${Math.floor(n/100)} skill points earned</p></div>`;
+ }).join('');
+ $('rankList').innerHTML=rankData.map(r=>`<div class="mission row"><b>${r[0]} · ${r[2]}</b><span class="tag">${level()>=r[1]?'UNLOCKED':'LOCKED · LV '+r[1]}</span></div>`).join('');
+}
+function renderBoss(){
+ $('weekSelect').value=week;
+ let objectives=['Complete five focused study/work sessions','Complete three appropriate exercise sessions','Record three examples of responsible behaviour'];
+ let done=data.bosses['obj'+week]||[];
+ let unlocked=done.length===3;
+ $('bossName').textContent=bosses[week-1];
+ $('bossDescription').textContent=descriptions[week-1];
+ $('bossState').textContent=data.bosses[week]?'DEFEATED':unlocked?'READY':'LOCKED';
+ $('bossTasks').innerHTML=objectives.map((t,i)=>`<label class="task"><input type="checkbox" data-objective="${i}" ${done.includes(i)?'checked':''}><span>${t}</span></label>`).join('');
+ $('bossTasks').querySelectorAll('input').forEach(el=>el.onchange=()=>{
+  let a=data.bosses['obj'+week]||[],i=+el.dataset.objective;
+  data.bosses['obj'+week]=el.checked?[...a,i]:a.filter(x=>x!==i);
+  persist();
+ });
+ $('bossClear').checked=!!data.bosses[week];
+ $('bossClear').disabled=!unlocked&&!data.bosses[week];
+ $('bossHint').textContent=unlocked?'Boss unlocked. Complete the challenge honestly.':'Complete all three weekly objectives to unlock.';
+ $('bossClear').onchange=()=>{data.bosses[week]=$('bossClear').checked;persist()};
+}
+function renderJournal(){
+ $('journalDay').value=day;
+ let j=data.journals[day]||{};
+ $('journalText').value=j.done||'';
+ $('journalImprove').value=j.improve||'';
+ $('milestones').innerHTML=milestones.map((m,i)=>`<div class="card"><div class="kicker">${m[0]}</div><h3>${m[1]}</h3>${m[2].map((t,k)=>`<label class="task"><input type="checkbox" data-milestone="${i}-${k}" ${data.milestones[i+'-'+k]?'checked':''}><span>${t}</span></label>`).join('')}</div>`).join('');
+ $('milestones').querySelectorAll('input').forEach(el=>el.onchange=()=>{
+  data.milestones[el.dataset.milestone]=el.checked;
+  localStorage.setItem('shadowRPGSave',JSON.stringify(data));
+ });
+}
+function renderAll(){
+ renderHeader();renderCharacter();renderMissions();renderSkills();renderBoss();renderJournal();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('.section').forEach(x=>x.classList.remove('show'));
+ b.classList.add('active');$(b.dataset.tab).classList.add('show');
+});
+document.querySelectorAll('[data-avatar]').forEach(b=>b.onclick=()=>{
+ data.player.avatar=b.dataset.avatar;data.player.title=b.dataset.title;persist();
+});
+$('saveName').onclick=()=>{
+ let n=$('nameInput').value.trim();
+ if(n){data.player.name=n;persist()}
+};
+$('daySelect').onchange=()=>{day=+$('daySelect').value;renderMissions();renderJournal()};
+$('weekSelect').onchange=()=>{week=+$('weekSelect').value;renderBoss()};
+$('journalDay').onchange=()=>{
+ day=+$('journalDay').value;renderJournal();
+};
+$('saveJournal').onclick=()=>{
+ data.journals[day]={done:$('journalText').value,improve:$('journalImprove').value};
+ localStorage.setItem('shadowRPGSave',JSON.stringify(data));
+ $('journalStatus').textContent='Journal saved on this device.';
+};
+renderAll();
+</script>
+</body>
+</html>
